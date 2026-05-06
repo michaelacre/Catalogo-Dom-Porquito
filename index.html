@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Dom Porquito — Catálogo Comercial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #C0392B;
+            --red-dark: #96251f;
+            --red-light: #f9e8e7;
+            --gold: #c8973a;
+            --gold-light: #fdf5e6;
+            --green-wa: #25D366;
+            --bg: #faf9f7;
+            --bg2: #f2f0ec;
+            --text: #1a1814;
+            --text-muted: #7a7670;
+            --border: #e4e0d8;
+            --white: #ffffff;
+            --radius: 20px;
+            --shadow: 0 4px 24px rgba(0,0,0,.07);
+            --shadow-hover: 0 12px 40px rgba(0,0,0,.14);
+            --nav-h: 68px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: auto; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        /* ══════════════════════════════════════
+           SISTEMA DE ABAS
+        ══════════════════════════════════════ */
+        .tela {
+            display: none;
+            opacity: 0;
+            transition: opacity .28s ease;
+            min-height: calc(100vh - var(--nav-h));
+            padding-bottom: calc(var(--nav-h) + 20px);
+        }
+        .tela.ativa {
+            display: block;
+            animation: fadeIn .28s ease forwards;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ══════════════════════════════════════
+           BOTTOM NAVIGATION
+        ══════════════════════════════════════ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: var(--nav-h);
+            background: rgba(26,8,5,.97);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(200,151,58,.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 500;
+            padding: 0 8px;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            background: none; border: none; cursor: pointer;
+            padding: 8px 20px; border-radius: 14px;
+            transition: all .2s ease; flex: 1; max-width: 120px;
+            color: rgba(255,255,255,.35);
+            font-family: 'Outfit', sans-serif;
+        }
+        .nav-btn svg { transition: all .2s ease; }
+        .nav-btn span {
+            font-size: 10px; font-weight: 700; letter-spacing: .5px;
+            text-transform: uppercase; transition: all .2s;
+        }
+        .nav-btn.ativo {
+            color: var(--gold);
+            background: rgba(200,151,58,.1);
+        }
+        .nav-btn.ativo svg { filter: drop-shadow(0 0 6px rgba(200,151,58,.6)); }
+        .nav-btn:active { transform: scale(.92); }
+
+        /* ══════════════════════════════════════
+           LANGUAGE SWITCHER
+        ══════════════════════════════════════ */
+        .lang-switcher {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 600;
+            display: flex;
+            gap: 6px;
+        }
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(26,8,5,.85);
+            border: 1px solid rgba(200,151,58,.3);
+            border-radius: 50px;
+            padding: 6px 12px 6px 8px;
+            cursor: pointer;
+            color: rgba(255,255,255,.6);
+            font-family: 'Outfit', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            transition: all .2s;
+            backdrop-filter: blur(10px);
+        }
+        .lang-btn:hover { border-color: rgba(200,151,58,.7); color: var(--gold); }
+        .lang-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(200,151,58,.15); }
+        .lang-flag { font-size: 16px; line-height: 1; }
+
+        /* ══════════════════════════════════════
+           TELA HOME — CAPA HERO
+        ══════════════════════════════════════ */
+        #tela-home {
+            min-height: 100vh;
+            background: #1a0a05;
+        }
+        .hero {
+            position: relative;
+            width: 100%;
+            min-height: calc(100vh - var(--nav-h));
+            background: #1a0a05;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px 60px;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(192,57,43,.45) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(200,151,58,.25) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 0% 60%, rgba(192,57,43,.2) 0%, transparent 60%);
+            z-index: 0;
+        }
+        .hero::after {
+            content: '';
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+        .hero-noise {
+            position: absolute; inset: 0; z-index: 1; opacity: .04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+        .hero-content { position: relative; z-index: 2; text-align: center; max-width: 700px; width: 100%; }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 10px;
+            font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--gold); background: rgba(200,151,58,.12); border: 1px solid rgba(200,151,58,.3);
+            padding: 7px 18px; border-radius: 50px; margin-bottom: 28px;
+        }
+        .hero-eyebrow::before, .hero-eyebrow::after { content: '◆'; font-size: 7px; }
+
+        /* Logo Dom Porquito destacada */
+        .hero-brand-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .hero-brand-logo {
+            width: 200px;
+            height: auto;
+            filter: drop-shadow(0 0 40px rgba(200,151,58,.4));
+            animation: logoPulse 4s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%, 100% { filter: drop-shadow(0 0 40px rgba(200,151,58,.4)); }
+            50% { filter: drop-shadow(0 0 60px rgba(200,151,58,.7)); }
+        }
+        .hero-brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 7vw, 64px);
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(13px, 2.5vw, 16px);
+            color: rgba(255,255,255,.5);
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin-bottom: 36px;
+            line-height: 1.6;
+        }
+
+        /* ══════════════════════════════════════
+           BANDEIRAS DE PAÍSES
+        ══════════════════════════════════════ */
+        .hero-flags-title {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.25);
+            margin-bottom: 14px;
+        }
+        .hero-flags {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .flag-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 50px;
+            padding: 8px 16px 8px 10px;
+            transition: all .25s ease;
+        }
+        .flag-pill:hover {
+            background: rgba(200,151,58,.1);
+            border-color: rgba(200,151,58,.4);
+            transform: translateY(-2px);
+        }
+        .flag-pill img {
+            width: 32px;
+            height: 22px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,.1);
+        }
+        .flag-pill span {
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(255,255,255,.65);
+            letter-spacing: .5px;
+        }
+        /* Espaço reservado para adicionar novas bandeiras facilmente */
+        /* ADICIONE NOVAS BANDEIRAS AQUI — copie o bloco .flag-pill abaixo */
+
+        .hero-cta {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #c0392b; color: #fff; border: none; border-radius: 50px;
+            padding: 16px 36px; font-family: 'Outfit', sans-serif;
+            font-size: 15px; font-weight: 700; letter-spacing: .5px;
+            cursor: pointer; transition: .2s;
+            box-shadow: 0 8px 32px rgba(192,57,43,.5); text-decoration: none;
+            margin-bottom: 44px;
+        }
+        .hero-cta:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 14px 40px rgba(192,57,43,.6); }
+        .hero-stats {
+            display: flex; gap: 32px; justify-content: center; flex-wrap: wrap;
+            padding-top: 36px;
+            border-top: 1px solid rgba(255,255,255,.08);
+        }
+        .hero-stat { text-align: center; }
+        .hero-stat-num {
+            font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700;
+            color: var(--gold); line-height: 1;
+        }
+        .hero-stat-lbl { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.35); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+        /* ══════════════════════════════════════
+           TELA CATÁLOGO
+        ══════════════════════════════════════ */
+        #tela-catalogo { padding-bottom: calc(var(--nav-h) + 20px); }
+
+        .sticky-header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(250,249,247,.96); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px 10px;
+        }
+        .search-row {
+            display: flex; align-items: center; gap: 8px;
+            max-width: 860px; margin: 0 auto 10px;
+        }
+        .search-wrap { position: relative; flex: 1; }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .4; }
+        .search-box {
+            width: 100%; padding: 11px 18px 11px 42px;
+            border-radius: 12px; border: 1.5px solid var(--border);
+            background: var(--white); color: var(--text);
+            font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 500;
+            outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        .search-box:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,.1); }
+        .search-box::placeholder { color: var(--text-muted); font-weight: 400; }
+        .search-clear {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: var(--bg2); border: none; border-radius: 50%;
+            width: 24px; height: 24px; display: none; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 12px; color: var(--text-muted); transition: .15s;
+        }
+        .search-clear.show { display: flex; }
+        .search-clear:hover { background: var(--border); }
+
+        .btn-limpar-filtros {
+            display: none; align-items: center; gap: 5px;
+            background: var(--red-light); border: 1.5px solid rgba(192,57,43,.2);
+            border-radius: 10px; padding: 8px 12px;
+            font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800;
+            color: var(--red); cursor: pointer; white-space: nowrap; flex-shrink: 0;
+            letter-spacing: .3px; text-transform: uppercase; transition: .15s;
+        }
+        .btn-limpar-filtros.visivel { display: flex; }
+        .btn-limpar-filtros:hover { background: var(--red); color: #fff; }
+
+        .filter-bar { display: flex; gap: 8px; overflow-x: auto; max-width: 860px; margin: 0 auto; padding-bottom: 2px; scrollbar-width: none; align-items: center; }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-sep { width: 1px; height: 30px; background: var(--border); flex-shrink: 0; margin: 0 4px; }
+        .chip {
+            padding: 7px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+            background: var(--white); font-size: 12px; font-weight: 700; letter-spacing: .3px;
+            cursor: pointer; white-space: nowrap; transition: .2s; color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .chip:hover { border-color: var(--red); color: var(--red); }
+        .chip.active { background: var(--red); color: #fff; border-color: var(--red); }
+        .chip-promo { border-color: var(--gold); color: var(--gold); }
+        .chip-promo.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+        /* ══════════════════════════════════════
+           SEÇÕES POR GRUPO
+        ══════════════════════════════════════ */
+        #catalogo { max-width: 1200px; margin: 0 auto; padding: 0 14px; }
+        .secao-empresa { margin-top: 36px; }
+        .secao-empresa-header {
+            display: flex; align-items: center; gap: 16px;
+            padding: 16px 0 14px; border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .secao-empresa-logo { height: 38px; width: auto; max-width: 110px; object-fit: contain; }
+        .secao-empresa-nome {
+            font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700;
+            color: var(--text); letter-spacing: -.5px;
+        }
+        .secao-empresa-count {
+            margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-muted);
+            background: var(--bg2); padding: 5px 12px; border-radius: 50px;
+            letter-spacing: .5px; white-space: nowrap;
+        }
+        .secao-grupo { margin-bottom: 24px; }
+        .secao-grupo-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .secao-grupo-tag {
+            font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--red); background: var(--red-light);
+            border: 1px solid rgba(192,57,43,.15); padding: 5px 14px; border-radius: 50px;
+        }
+        .secao-grupo-line { flex: 1; height: 1px; background: var(--border); }
+        .secao-grupo-count { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+        /* ══════════════════════════════════════
+           GRID + CARDS
+        ══════════════════════════════════════ */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+        @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+
+        .card {
+            position: relative; background: var(--white);
+            border-radius: var(--radius); padding: 12px 12px 14px;
+            border: 1.5px solid var(--border); cursor: pointer;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+        }
+        .card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: var(--shadow-hover); }
+        .card:active { transform: scale(.97); }
+        .badge-promo {
+            position: absolute; top: 10px; right: 10px; z-index: 5;
+            background: var(--gold); color: #fff; font-size: 9px; font-weight: 800;
+            padding: 3px 9px; border-radius: 50px; letter-spacing: .5px; text-transform: uppercase;
+            border: 2px solid #fff; box-shadow: 0 2px 8px rgba(200,151,58,.4);
+        }
+        .img-wrap {
+            width: 100%; aspect-ratio: 1; border-radius: 14px;
+            background: linear-gradient(90deg, #f0eeea 25%, #e6e3dd 50%, #f0eeea 75%);
+            background-size: 200% 100%; animation: shimmer 1.4s infinite;
+            overflow: hidden; margin-bottom: 10px;
+        }
+        .img-wrap.loaded { background: var(--bg2); animation: none; }
+        .img-wrap img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .3s; display: block; }
+        .img-wrap img.vis { opacity: 1; }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+        .card-cod { font-size: 10px; font-weight: 800; color: var(--red); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 4px; }
+        .card-nome {
+            font-size: 12px; font-weight: 700; line-height: 1.35;
+            text-transform: uppercase; letter-spacing: .2px; color: var(--text);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 34px;
+        }
+        .card-meta {
+            display: flex; align-items: center; gap: 6px;
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--bg2);
+        }
+        .card-marca {
+            font-size: 10px; font-weight: 800; color: var(--text-muted);
+            background: var(--bg2); padding: 2px 8px; border-radius: 50px;
+            letter-spacing: .5px;
+        }
+        .card-tipo {
+            margin-left: auto; font-size: 14px;
+        }
+
+        /* ══════════════════════════════════════
+           BUSCA
+        ══════════════════════════════════════ */
+        #busca-flat { display: none; max-width: 1200px; margin: 0 auto; padding: 0 14px; }
+        .busca-label {
+            padding: 20px 0 16px; font-size: 13px; font-weight: 600; color: var(--text-muted);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .busca-label strong { color: var(--text); }
+        .busca-label .qtd {
+            margin-left: auto; font-size: 12px;
+            background: var(--bg2); padding: 4px 12px; border-radius: 50px;
+        }
+
+        /* ══════════════════════════════════════
+           EMPTY STATE
+        ══════════════════════════════════════ */
+        .empty-state {
+            grid-column: 1/-1; text-align: center; padding: 60px 24px;
+        }
+        .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; }
+        .empty-state p { color: var(--text-muted); font-size: 14px; }
+
+        /* ══════════════════════════════════════
+           FAB
+        ══════════════════════════════════════ */
+        .fab-share {
+            position: fixed; right: 16px; bottom: calc(var(--nav-h) + 12px);
+            background: var(--green-wa); color: #fff; border: none; border-radius: 50px;
+            display: flex; align-items: center; gap: 8px;
+            padding: 12px 20px; font-family: 'Outfit', sans-serif;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 6px 24px rgba(37,211,102,.45); z-index: 400;
+            transition: .2s;
+        }
+        .fab-share:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(37,211,102,.55); }
+
+        /* ══════════════════════════════════════
+           MODAL PRODUTO
+        ══════════════════════════════════════ */
+        #overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.6); z-index: 800;
+            backdrop-filter: blur(4px);
+            align-items: flex-end; justify-content: center;
+        }
+        #overlay.show { display: flex; }
+        .modal {
+            background: var(--white); width: 100%; max-width: 520px;
+            border-radius: 24px 24px 0 0; max-height: 92vh;
+            overflow-y: auto; padding-bottom: env(safe-area-inset-bottom);
+            animation: slideUp .3s ease;
+        }
+        @media (min-width: 600px) {
+            #overlay { align-items: center; }
+            .modal { border-radius: 24px; max-height: 88vh; }
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-drag { display: block; width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 0; }
+        .modal-gallery {
+            position: relative; width: 100%;
+            background: var(--bg2); overflow: hidden;
+            aspect-ratio: 1; max-height: 280px;
+        }
+        .gal-track {
+            display: flex; transition: transform .3s ease; height: 100%;
+        }
+        .gal-slide {
+            min-width: 100%; height: 100%; overflow: hidden; cursor: zoom-in;
+        }
+        .gal-slide img { width: 100%; height: 100%; object-fit: contain; transition: transform .3s; }
+        .gal-slide.zoomed img { transform: scale(2); cursor: zoom-out; }
+        .btn-close {
+            position: absolute; top: 12px; right: 12px; z-index: 10;
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(0,0,0,.5); border: none; color: #fff;
+            font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .gal-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 32px; height: 32px; border-radius: 50%;
+            background: rgba(0,0,0,.5); border: none; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10; transition: .15s;
+        }
+        .gal-btn.prev { left: 10px; }
+        .gal-btn.next { right: 10px; }
+        .gal-btn.hidden { display: none; }
+        .gal-dots {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 6px;
+        }
+        .gal-dot {
+            width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.4);
+            cursor: pointer; transition: .2s;
+        }
+        .gal-dot.active { background: #fff; }
+        .modal-body { padding: 20px 20px 24px; }
+        .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .m-tag {
+            font-size: 10px; font-weight: 800; letter-spacing: .8px;
+            text-transform: uppercase; padding: 4px 12px; border-radius: 50px;
+        }
+        .m-tag-cod { background: var(--bg2); color: var(--text-muted); }
+        .m-tag-emp { background: rgba(192,57,43,.1); color: var(--red); }
+        .m-tag-grupo { background: rgba(200,151,58,.1); color: var(--gold); }
+        .m-tag-promo { background: var(--gold); color: #fff; }
+        .modal-nome {
+            font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+            color: var(--text); line-height: 1.2; margin-bottom: 10px;
+        }
+        .modal-desc {
+            font-size: 14px; color: var(--text-muted); line-height: 1.65;
+            margin-bottom: 16px;
+        }
+        .modal-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .spec-card { background: var(--bg); border-radius: 12px; padding: 14px; text-align: center; border: 1px solid var(--border); }
+        .spec-label { font-size: 10px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block; }
+        .spec-val { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; display: block; }
+        .conserva-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+        .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-share-wa {
+            background: var(--green-wa); color: #fff; border: none; border-radius: 12px;
+            padding: 13px 10px; display: flex; align-items: center; justify-content: center; gap: 7px;
+            font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: .15s;
+        }
+        .btn-share-wa:hover { filter: brightness(1.08); }
+        .btn-share-cat {
+            background: var(--bg2); color: var(--text); border: 1.5px solid var(--border); border-radius: 12px;
+            padding: 13px 10px; display: flex; align-items: center; justify-content: center; gap: 7px;
+            font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: .15s;
+        }
+        .btn-share-cat:hover { background: var(--border); }
+
+        /* ══════════════════════════════════════
+           TELA CONTATO
+        ══════════════════════════════════════ */
+        #tela-contato {
+            background: linear-gradient(160deg, #1a0a05 0%, #2d1410 60%, #1a0a05 100%);
+            min-height: calc(100vh - var(--nav-h));
+        }
+        .contato-wrap {
+            max-width: 700px; margin: 0 auto;
+            padding: 50px 24px 40px;
+        }
+        .contato-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--gold); background: rgba(200,151,58,.12); border: 1px solid rgba(200,151,58,.3);
+            padding: 6px 16px; border-radius: 50px; margin-bottom: 24px;
+        }
+        .contato-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 6vw, 52px);
+            font-weight: 900; color: #fff;
+            letter-spacing: -1px; line-height: 1;
+            margin-bottom: 10px;
+        }
+        .contato-title span { color: var(--gold); }
+        .contato-sub {
+            font-size: 14px; color: rgba(255,255,255,.45);
+            line-height: 1.7; margin-bottom: 36px;
+        }
+        .contato-cards { display: grid; gap: 14px; margin-bottom: 36px; }
+        .contato-card {
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(200,151,58,.2);
+            border-radius: 18px; padding: 20px 22px;
+            display: flex; align-items: center; gap: 18px;
+            text-decoration: none;
+            transition: all .25s ease;
+        }
+        .contato-card:hover {
+            background: rgba(255,255,255,.08);
+            border-color: rgba(200,151,58,.5);
+            transform: translateX(4px);
+        }
+        .contato-card-icon {
+            width: 46px; height: 46px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 20px;
+        }
+        .icon-wa { background: rgba(37,211,102,.15); }
+        .icon-phone { background: rgba(200,151,58,.15); }
+        .icon-email { background: rgba(192,57,43,.15); }
+        .contato-card-info { flex: 1; }
+        .contato-card-label { font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.3); margin-bottom: 4px; }
+        .contato-card-val { font-size: 15px; font-weight: 700; color: #fff; }
+        .contato-card-arrow { color: rgba(255,255,255,.2); transition: .2s; }
+        .contato-card:hover .contato-card-arrow { color: var(--gold); transform: translateX(4px); }
+        .contato-divider { height: 1px; background: rgba(255,255,255,.08); margin: 30px 0; }
+        .contato-social-title { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.3); margin-bottom: 16px; }
+        .contato-social { display: flex; gap: 12px; flex-wrap: wrap; }
+        .social-pill {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+            border-radius: 50px; padding: 10px 18px;
+            text-decoration: none; color: rgba(255,255,255,.7);
+            font-size: 12px; font-weight: 700;
+            transition: all .2s ease;
+        }
+        .social-pill:hover { background: rgba(200,151,58,.15); border-color: var(--gold); color: var(--gold); }
+        .social-pill svg { width: 16px; height: 16px; }
+        .contato-sobre {
+            background: rgba(255,255,255,.03);
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 18px; padding: 24px;
+            margin-top: 24px;
+        }
+        .contato-sobre h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px; color: #fff; font-weight: 700; margin-bottom: 10px;
+        }
+        .contato-sobre p { font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.7; }
+        .contato-footer {
+            text-align: center; margin-top: 36px;
+            font-size: 12px; color: rgba(255,255,255,.2);
+        }
+        .contato-footer span { color: var(--red); }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SELETOR DE IDIOMA (fixo, topo direito)
+══════════════════════════════════════════ -->
+<div class="lang-switcher">
+    <button class="lang-btn active" id="lang-pt" onclick="setLang('pt')">
+        <span class="lang-flag">🇧🇷</span>
+        PT
+    </button>
+    <button class="lang-btn" id="lang-es" onclick="setLang('es')">
+        <span class="lang-flag">🇪🇸</span>
+        ES
+    </button>
+    <button class="lang-btn" id="lang-en" onclick="setLang('en')">
+        <span class="lang-flag">🇺🇸</span>
+        EN
+    </button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     TELA 1 — HOME / CAPA
+════════════════════════════════════════════ -->
+<div class="tela ativa" id="tela-home">
+    <section class="hero">
+        <div class="hero-noise"></div>
+        <div class="hero-content">
+
+            <div class="hero-eyebrow" data-i18n="eyebrow">Catálogo Comercial 2026</div>
+
+            <!-- Logo Dom Porquito em destaque -->
+            <div class="hero-brand-main">
+                <img class="hero-brand-logo"
+                    src="https://i.postimg.cc/769DN8vS/LOGO-DOMPORQUITO.png"
+                    alt="Dom Porquito"
+                    onerror="this.style.display='none'">
+                <div class="hero-brand-name">Dom Porquito</div>
+            </div>
+
+            <p class="hero-subtitle" data-i18n="subtitle">
+                Proteínas suínas selecionadas, tradição e sabor.<br>
+                Do campo à mesa com qualidade certificada.
+            </p>
+
+            <!-- Países de atuação -->
+            <div class="hero-flags-title" data-i18n="flagsTitle">Mercados internacionais</div>
+            <div class="hero-flags" id="flags-container">
+                <!-- Brasil -->
+                <div class="flag-pill">
+                    <img src="https://i.postimg.cc/9FtYndxq/brasil-banderia.png" alt="Brasil">
+                    <span data-i18n="flagBR">Brasil</span>
+                </div>
+                <!-- Peru -->
+                <div class="flag-pill">
+                    <img src="https://i.postimg.cc/jdQ4FH8q/peru-bandeira.png" alt="Peru">
+                    <span data-i18n="flagPE">Peru</span>
+                </div>
+                <!--
+                    ═══════════════════════════════════════════
+                    ADICIONE NOVAS BANDEIRAS AQUI:
+                    Copie o bloco abaixo e substitua a URL e o nome.
+
+                    <div class="flag-pill">
+                        <img src="URL_DA_BANDEIRA" alt="NOME_DO_PAÍS">
+                        <span data-i18n="flagXX">NOME DO PAÍS</span>
+                    </div>
+                    ═══════════════════════════════════════════
+                -->
+            </div>
+
+            <button class="hero-cta" onclick="irParaAba('catalogo')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                <span data-i18n="ctaBtn">Ver Catálogo Completo</span>
+            </button>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-num" id="stat-total">—</div>
+                    <div class="hero-stat-lbl" data-i18n="statProducts">Produtos</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-num" id="stat-grupos">—</div>
+                    <div class="hero-stat-lbl" data-i18n="statCategories">Categorias</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-num">2</div>
+                    <div class="hero-stat-lbl" data-i18n="statMarkets">Mercados</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ════════════════════════════════════════════
+     TELA 2 — CATÁLOGO
+════════════════════════════════════════════ -->
+<div class="tela" id="tela-catalogo">
+
+    <div class="sticky-header">
+        <div class="search-row">
+            <div class="search-wrap">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="search" class="search-box" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar produto, código, marca…" autocomplete="off">
+                <button class="search-clear" id="search-clear" onclick="limparBusca()">✕</button>
+            </div>
+            <button class="btn-limpar-filtros" id="btn-limpar" onclick="limparTudo()">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <span data-i18n="clearBtn">Limpar</span>
+            </button>
+        </div>
+        <div class="filter-bar" id="filter-bar">
+            <div class="chip active" id="chip-todos" onclick="setFiltroGrupo('TODOS', this)" data-i18n="chipAll">Todos</div>
+            <div class="filter-sep"></div>
+            <div class="chip" data-grupo="LINGUIÇAS" onclick="setFiltroGrupo('LINGUIÇAS', this)" data-i18n="chipLinguicas">Linguiças</div>
+            <div class="chip" data-grupo="CORTE" onclick="setFiltroGrupo('CORTE', this)" data-i18n="chipCorte">Corte</div>
+            <div class="chip" data-grupo="EMBUTIDOS" onclick="setFiltroGrupo('EMBUTIDOS', this)" data-i18n="chipEmbutidos">Embutidos</div>
+            <div class="chip" data-grupo="CORTES CONGELADOS" onclick="setFiltroGrupo('CORTES CONGELADOS', this)" data-i18n="chipCong">Congelados</div>
+            <div class="chip" data-grupo="CORTES REFRIADOS" onclick="setFiltroGrupo('CORTES REFRIADOS', this)" data-i18n="chipResf">Resfriados</div>
+            <div class="chip" data-grupo="SALGADOS" onclick="setFiltroGrupo('SALGADOS', this)" data-i18n="chipSalgados">Salgados</div>
+            <div class="filter-sep"></div>
+            <div class="chip chip-promo" id="chip-promo" onclick="togglePromo(this)">★ <span data-i18n="chipPromo">Promo</span></div>
+        </div>
+    </div>
+
+    <div id="busca-flat">
+        <div class="busca-label">
+            <span data-i18n="searchResults">Resultados para:</span> <strong id="busca-termo"></strong>
+            <span class="qtd" id="busca-qtd">0 produtos</span>
+        </div>
+        <div class="grid" id="grid-busca"></div>
+    </div>
+
+    <div id="catalogo"></div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     TELA 3 — CONTATO
+════════════════════════════════════════════ -->
+<div class="tela" id="tela-contato">
+    <div class="contato-wrap">
+        <div class="contato-eyebrow">◆ <span data-i18n="contactEyebrow">Fale Conosco</span> ◆</div>
+        <h2 class="contato-title"><span data-i18n="contactTitle1">Entre em</span><br><span data-i18n="contactTitle2">Contato</span></h2>
+        <p class="contato-sub" data-i18n="contactSub">
+            Estamos prontos para atender você com agilidade.<br>
+            Consulte nossos representantes para pedidos e informações.
+        </p>
+
+        <div class="contato-cards">
+            <a href="https://wa.me/5500000000000" target="_blank" class="contato-card">
+                <div class="contato-card-icon icon-wa">💬</div>
+                <div class="contato-card-info">
+                    <div class="contato-card-label">WhatsApp</div>
+                    <div class="contato-card-val" data-i18n="contactWA">Falar com Representante</div>
+                </div>
+                <div class="contato-card-arrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </a>
+            <a href="tel:+5500000000000" class="contato-card">
+                <div class="contato-card-icon icon-phone">📞</div>
+                <div class="contato-card-info">
+                    <div class="contato-card-label" data-i18n="contactPhoneLabel">Telefone</div>
+                    <div class="contato-card-val">(00) 0000-0000</div>
+                </div>
+                <div class="contato-card-arrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </a>
+            <a href="mailto:contato@domporquito.com.br" class="contato-card">
+                <div class="contato-card-icon icon-email">✉️</div>
+                <div class="contato-card-info">
+                    <div class="contato-card-label">E-mail</div>
+                    <div class="contato-card-val">contato@domporquito.com.br</div>
+                </div>
+                <div class="contato-card-arrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                </div>
+            </a>
+        </div>
+
+        <div class="contato-divider"></div>
+
+        <div class="contato-social-title" data-i18n="socialTitle">Nos Siga nas Redes</div>
+        <div class="contato-social">
+            <a href="https://www.instagram.com/domporquitobr/" target="_blank" class="social-pill">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.057-1.645.069-4.849.069-3.206 0-3.584-.012-4.849-.069-3.259-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM12 5.838c-3.403 0-6.162 2.759-6.162 6.162 0 3.403 2.759 6.162 6.162 6.162 3.403 0 6.162-2.759 6.162-6.162 0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44 1.44-.645 1.44-1.44-.644-1.44-1.44-1.44z"/></svg>
+                Instagram
+            </a>
+            <a href="https://facebook.com/domporquitobr/" target="_blank" class="social-pill">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96A10 10 0 0 0 22 12.06C22 6.53 17.5 2.04 12 2.04Z"/></svg>
+                Facebook
+            </a>
+        </div>
+
+        <div class="contato-sobre">
+            <h3 data-i18n="aboutTitle">Sobre a Dom Porquito</h3>
+            <p data-i18n="aboutText">Dom Porquito é especialista em proteínas suínas de alta qualidade, com produtos certificados, rastreabilidade garantida e comprometimento total com os clientes do Brasil e do exterior.</p>
+        </div>
+
+        <div class="contato-footer">
+            <p>&copy; 2026 Dom Porquito. <span data-i18n="footerRights">Todos os direitos reservados.</span></p>
+            <p style="margin-top:6px">Desenvolvido Por: Michael Andrade <span>🤖</span></p>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+    <button class="nav-btn ativo" id="nav-home" onclick="irParaAba('home')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span data-i18n="navHome">Home</span>
+    </button>
+    <button class="nav-btn" id="nav-catalogo" onclick="irParaAba('catalogo')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span data-i18n="navCatalog">Catálogo</span>
+    </button>
+    <button class="nav-btn" id="nav-contato" onclick="irParaAba('contato')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+        </svg>
+        <span data-i18n="navContact">Contato</span>
+    </button>
+</nav>
+
+<!-- FAB WHATSAPP -->
+<button class="fab-share" id="fab-share" onclick="compartilharCatalogo()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.374 0 0 5.373 0 12c0 2.117.549 4.107 1.505 5.836L.057 23.882a.5.5 0 0 0 .61.61l6.047-1.449A11.934 11.934 0 0 0 12 24c6.626 0 12-5.373 12-12S18.626 0 12 0zm0 21.818a9.808 9.808 0 0 1-5.032-1.384l-.36-.214-3.733.894.908-3.63-.234-.374A9.86 9.86 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/>
+    </svg>
+    <span data-i18n="shareBtn">Compartilhar</span>
+</button>
+
+<!-- MODAL PRODUTO -->
+<div id="overlay" onclick="fecharModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <span class="modal-drag"></span>
+        <div class="modal-gallery" id="modal-gallery">
+            <button class="btn-close" onclick="fecharModal()">✕</button>
+            <div class="gal-track" id="gal-track"></div>
+            <button class="gal-btn prev hidden" id="gal-prev">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="gal-btn next hidden" id="gal-next">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <div class="gal-dots" id="gal-dots"></div>
+        </div>
+        <div class="modal-body">
+            <div class="modal-tags" id="m-tags"></div>
+            <h2 class="modal-nome" id="m-nome"></h2>
+            <p class="modal-desc" id="m-desc"></p>
+            <div class="modal-specs">
+                <div class="spec-card"><span class="spec-label" data-i18n="specPackaging">Embalagem</span><span class="spec-val" id="m-emb"></span></div>
+                <div class="spec-card"><span class="spec-label" data-i18n="specWeight">Peso / Cx</span><span class="spec-val" id="m-peso"></span></div>
+                <div class="spec-card" style="grid-column:1/-1">
+                    <span class="spec-label" data-i18n="specStorage">Conservação</span>
+                    <span class="conserva-icon" id="m-icon"></span>
+                    <span class="spec-val" id="m-conserva"></span>
+                </div>
+                <div class="spec-card"><span class="spec-label" data-i18n="specCompany">Empresa</span><span class="spec-val" id="m-empresa"></span></div>
+                <div class="spec-card"><span class="spec-label" data-i18n="specBrand">Marca</span><span class="spec-val" id="m-marca"></span></div>
+            </div>
+            <div class="share-row">
+                <button class="btn-share-wa" onclick="compartilharProduto()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.374 0 0 5.373 0 12c0 2.117.549 4.107 1.505 5.836L.057 23.882a.5.5 0 0 0 .61.61l6.047-1.449A11.934 11.934 0 0 0 12 24c6.626 0 12-5.373 12-12S18.626 0 12 0zm0 21.818a9.808 9.808 0 0 1-5.032-1.384l-.36-.214-3.733.894.908-3.63-.234-.374A9.86 9.86 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
+                    <span data-i18n="sendProduct">Enviar Produto</span>
+                </button>
+                <button class="btn-share-cat" onclick="compartilharCatalogo()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span data-i18n="shareCatalog">Catálogo</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  BASE DE PRODUTOS — APENAS DOM PORQUITO
+// ══════════════════════════════════════════
+const PRODUTOS = [
+  { cod:"20510", nome:"LINGUIÇA DE FRANGO FINA APIMENTADA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"(CX C/ 14,40 KG)", peso:"14,4 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/9Mn8j6fM/20510-V00-Mister-Pig-Linguica-de-Frango-Fina-Apimentada-800-g-Congelada-mockup.png"], desc:"Linguiça fina de frango com toque picante, perfeita para grelhar ou fritar, com textura leve e sabor intenso." },
+  { cod:"20511", nome:"LINGUIÇA TIPO PAIO 1 KG", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"DEFUMADOS", complemento:"(CX C/ 12,00 KG)", peso:"12 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +22°C", promo:false, imgs:["https://i.postimg.cc/rmPnLBpp/20511-V01-SABBOR-Linguica-Paio-1-kg.png"], desc:"Linguiça tipo paio, sabor defumado tradicional, ideal para feijoadas e pratos típicos." },
+  { cod:"20512", nome:"LINGUIÇA TIPO PAIO 3 GOMOS", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"DEFUMADOS", complemento:"(CX C/ 10,00 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +25°C", promo:false, imgs:["https://i.postimg.cc/mD5XGvrk/20512-V00-SABBOR-Linguica-Paio-3-gomos-mockup.png"], desc:"Linguiça tipo paio com sabor marcante e defumação especial, perfeita para receitas tradicionais." },
+  { cod:"20561", nome:"FILE DA PANCETA SUINA TEMPERADA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV (CX C/ 10 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/NF2NGdyB/20561-V01-Mister-Pig-File-de-Panceta-Suina-Temperada-Congelada-mockup.png"], desc:"Corte nobre da panceta suína, já temperado, ideal para assados crocantes e suculentos." },
+  { cod:"20603", nome:"LINGUIÇA APERITIVO APIMEN. DE FRANGO RESF.", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"RESFRIADO", complemento:"CX (8X2,5KG) 20KG", peso:"20 KG", conserva:"MANTENHA RESFRIADA DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/7hJBPKCP/20603-V01-SABBOR-Linguica-de-Frango-Fina-Apimentada-Resfriada-2-5-kg-mockup.png"], desc:"Linguiça de frango apimentada, pronta para consumo rápido, com sabor equilibrado." },
+  { cod:"20604", nome:"LINGUIÇA TIPO CALABRESA SABBOR 2,5 KG", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"DEFUMADOS", complemento:"PV (CX C/ 15 KG)", peso:"15 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +22°C", promo:false, imgs:["https://i.postimg.cc/nr9dV3sc/20604-SABBOR-Linguica-Tipo-Calabresa-2-5-kg-mockup.png"], desc:"Linguiça calabresa de alta qualidade, ideal para diversos preparos, com sabor defumado característico." },
+  { cod:"20606", nome:"LINGUIÇA TIPO CALABRESA 2 GOMOS", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"DEFUMADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +22°C", promo:false, imgs:["https://i.postimg.cc/nr9dV3sc/20604-SABBOR-Linguica-Tipo-Calabresa-2-5-kg-mockup.png"], desc:"Linguiça calabresa defumada em formato de 2 gomos." },
+  { cod:"20608", nome:"MORTADELA TRADICIONAL 1 KG", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"DEFUMADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 UN", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +25°C", promo:false, imgs:["https://i.postimg.cc/1XVWRvgf/20609-SABBOR-Mortadela-400-g-mockup.png"], desc:"Mortadela tradicional, macia e saborosa, ideal para lanches e consumo diário." },
+  { cod:"20609", nome:"MORTADELA TRADICIONAL 400 G", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"DEFUMADOS", complemento:"PV (CX C/ 25 UN)", peso:"10 UN", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +25°C", promo:false, imgs:["https://i.postimg.cc/1XVWRvgf/20609-SABBOR-Mortadela-400-g-mockup.png"], desc:"Mortadela tradicional em embalagem prática, perfeita para lanches rápidos e porções menores." },
+  { cod:"20562", nome:"PERNIL SUINO TEMPERADO", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV (CX C/ 20 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/Vv07sKSY/20562-V01-Mister-Pig-Pernil-Suino-Temperado-Congelado.png"], desc:"Pernil suíno selecionado e temperado, pronto para assar, garantindo maciez e sabor caseiro." },
+  { cod:"20629", nome:"SALSICHA DE FRANGO RESFRIADA", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 15 KG)", peso:"15 KG", conserva:"MANTENHA RESFRIADO DE 0°C A 7°C", promo:false, imgs:["https://i.postimg.cc/5jcsX8vC/20629-SABBOR-Salsicha-de-Frango-Resfriada-3-kg-mockup.png"], desc:"Salsicha de frango leve e saborosa, ideal para preparo rápido." },
+  { cod:"20630", nome:"SALSICHA HOT DOG RESFRIADA", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 15 KG)", peso:"15 KG", conserva:"MANTENHA RESFRIADO DE 0°C A 7°C", promo:false, imgs:["https://i.postimg.cc/vDR04595/20630-V01-SABBOR-Salsicha-Resfriada-3-kg-mockup.png"], desc:"Salsicha tipo hot dog, macia e suculenta, perfeita para lanches rápidos." },
+  { cod:"20631", nome:"SALSICHA HOT DOG CONGELADA", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"CONGELADO", complemento:"PV (CX C/ 16 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/XXMsr9Fd/20631-SABBOR-Salsicha-Hot-Dog-Congelada-4-kg-mockup.png"], desc:"Salsicha hot dog congelada, prática e com maior durabilidade, mantendo sabor e qualidade." },
+  { cod:"20638", nome:"MORTADELA TIPO BOLOGNA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"EMBUTIDOS", tipo:"DEFUMADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO ATE +7°C", promo:false, imgs:["https://i.postimg.cc/c6qFvfYD/20638-V01-Mister-Pig-Mortadela-Tipo-Bologna-GRANDE.png"], desc:"Mortadela tipo Bologna, com textura diferenciada e sabor suave, ideal para sanduíches." },
+  { cod:"20640", nome:"LINGUIÇA DE FRANGO FINA APIMENTADA 800G", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"CX (18X800G) 14,40KG", peso:"14,4 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/XXMsr9Fm/20640-V01-SABBOR-Linguica-de-Frango-Fina-Apimentada-800-g-Congelada.png"], desc:"Linguiça fina de frango com leve picância, em embalagem de 800g, ideal para preparo rápido." },
+  { cod:"20768", nome:"INGREDIENTES PARA FEIJOADA ESPECIAL", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A 7°C", promo:false, imgs:["https://i.postimg.cc/t70BsFPc/20768-Mister-Pig-Ingredientes-para-Feijoada-1-kg.png"], desc:"Mix de carnes selecionadas para feijoada, garantindo praticidade e sabor tradicional." },
+  { cod:"20615", nome:"PRESUNTO COZIDO SABBOR 3.6KG", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10,80 KG)", peso:"10,8 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/FzkPFTfk/20615-SABBOR-Presunto-3-6-kg-mockup.png"], desc:"Presunto cozido de alta qualidade, sabor suave e textura macia, ideal para fatiamento." },
+  { cod:"20905", nome:"LINGUIÇA CHURRASCO CONGELADA 800G", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"PV (CX C/ 14.4 KG)", peso:"14,4 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/DfWFbFLy/20905-V01-Mister-Pig-Linguica-Churrasco-800-g-Congelada-mockup.png"], desc:"Linguiça ideal para churrasco, sabor suculento e preparo prático." },
+  { cod:"20907", nome:"LINGUIÇA TIPO CALABRESA MISTER PIG", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"DEFUMADOS", complemento:"CX (6X2,5KG) 15KG", peso:"15 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE +22°C", promo:false, imgs:["https://i.postimg.cc/FFfmJm3z/20907-V02-Mister-Pig-Linguica-Tipo-Calabresa-2-5-kg.png"], desc:"Linguiça calabresa com padrão premium, sabor defumado intenso e excelente rendimento." },
+  { cod:"20914", nome:"PICANHA SUINA TEMPERADA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADA A -12°C", promo:false, imgs:["https://i.postimg.cc/SQXqzqCn/20914-V01-Mister-Pig-Picanha-Suina-Temperada-Congelada.png"], desc:"Corte nobre suíno, já temperado, ideal para churrascos com maciez e suculência." },
+  { cod:"20915", nome:"COSTELA SUINA TEMPERADA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADA A -12°C", promo:false, imgs:["https://i.postimg.cc/SQXqzqCM/20915-V01-Mister-Pig-Costela-Suina-Temperada-Congelada-mockup.png"], desc:"Costela suína temperada, perfeita para assados lentos, garantindo sabor intenso." },
+  { cod:"20618", nome:"LANCHE", empresa:"Dom Porquito", marca:"SABBOR", grupo:"EMBUTIDOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/nr9dV3s4/20618-V02-Sabbor-Lanche-188X460-(26521)-mockup.png"], desc:"Produto prático para lanches, com sabor agradável e versatilidade no consumo diário." },
+  { cod:"20933", nome:"BACON EM PEDACOS", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"DEFUMADOS", complemento:"PV (CX C/ 5 KG)", peso:"5 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/J7ymBmZq/20933-V01-Mister-Pig-Bacon-Pedacos.png"], desc:"Bacon em cubos prontos para uso, ideal para incrementar pratos com sabor defumado." },
+  { cod:"20936", nome:"LOMBO TIPO CANADENSE", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"EMBUTIDOS", tipo:"DEFUMADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/c1KZ8Zwh/20936-V01-Mister-Pig-Lombo-Tipo-Canadense.png"], desc:"Lombo suíno tipo canadense, defumado e com sabor suave, ideal para lanches e refeições." },
+  { cod:"20943", nome:"LINGUIÇA SUINA APIMENTADA RESF. PCT 4 Kg", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"RESFRIADO", complemento:"PV (CX C/ 16 KG)", peso:"16 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/y6wKm5yX/20943-V01-Mister-Pig-Linguica-Suina-Apimentada-4-kg-Resfriada.png"], desc:"Linguiça suína apimentada em embalagem econômica, ideal para alto consumo." },
+  { cod:"20944", nome:"LINGUIÇA SUINA APIMENTADA CONG. PCT 4 Kg", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"PV (CX C/ 16 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/wxSzXPQV/20944-V01-Mister-Pig-Linguica-Suina-Apimentada-4-kg.png"], desc:"Linguiça suína apimentada congelada, com maior durabilidade e excelente rendimento." },
+  { cod:"20901", nome:"LINGUIÇA SUINA FINA APIMENTADA 800G", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"PV (CX C/ 14.4 KG)", peso:"14,4 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/MXk9n1Rg/20901-V01-Mister-Pig-Linguica-Suina-Fina-Apimentada-800-g-Congelada-mockup.png"], desc:"Linguiça suína fina com toque picante, ideal para churrascos e grelhados." },
+  { cod:"20903", nome:"LINGUIÇA SUINA APIMENTADA CONGELADA 800G", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"(CX C/ 14.4 KG)", peso:"14,4 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/PNGSC1Yk/20903-V01-Mister-Pig-Linguica-Suina-Apimentada-800-g-Congelada-mockup.png"], desc:"Linguiça suína apimentada, congelada para maior conservação, com sabor marcante." },
+  { cod:"20916", nome:"LOMBO SUINO TEMPERADO", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADA A -12°C", promo:false, imgs:["https://i.postimg.cc/2jqmBmhd/20916-V01-Mister-Pig-Lombo-Suino-Temperado-Congelado.png"], desc:"Lombo suíno selecionado, já temperado, ideal para assar ou grelhar." },
+  { cod:"20931", nome:"BACON EM MANTA MISTER PIG", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"DEFUMADOS", complemento:"PV (CX C/ 15 KG)", peso:"15 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/v81M6Mfv/20931-V01-Mister-Pig-Bacon-Manta.png"], desc:"Bacon em manta de alta qualidade, ideal para cortes personalizados e diversas receitas." },
+  { cod:"20942", nome:"BISTECA SUINA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 CX", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/59ZJBGS5/20942-V00-Mister-Pig-Bisteca-Suina-Congelada-mockup.png"], desc:"Corte tradicional suíno, versátil e saboroso, ideal para fritar ou grelhar." },
+  { cod:"20947", nome:"LINGUIÇA SUINA CHURRASCO", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"RESFRIADO", complemento:"PV (CX C/ 12 KG)", peso:"12 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/66DKrSfz/20947-V01-Mister-Pig-Linguica-Churrasco-4-kg-Resfriada.png"], desc:"Linguiça suína ideal para churrasco, com sabor marcante e ótima suculência." },
+  { cod:"20948", nome:"LINGUIÇA CHURRASCO SUINA CONG.", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"PV (CX C/ 16 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/Vs3wqTWh/20948-V01-Mister-Pig-Linguica-Churrasco-4-kg-Congelada.png"], desc:"Linguiça suína para churrasco, congelada para melhor conservação e praticidade." },
+  { cod:"20949", nome:"LINGUIÇA SUINA FINA APIMENTADA 3KG", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"PV (CX C/ 9 KG)", peso:"9 KG", conserva:"MANTENHA CONGELADA A -12°C", promo:false, imgs:["https://i.postimg.cc/CMW0Gt4T/20949-V00-Mister-Pig-Linguica-Suina-Fina-Apimentada-3-kg.png"], desc:"Linguiça suína fina e apimentada em embalagem econômica." },
+  { cod:"20986", nome:"FRALDINHA SUINA TEMPERADA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/8kqGR3bT/20986-V01-Mister-Pig-Fraldinha-Suina-Temperada-Congelada-mockup.png"], desc:"Corte suíno selecionado, já temperado, ideal para preparo rápido com sabor marcante." },
+  { cod:"20503", nome:"LINGUIÇA APERITIVO APIMEN. DE FRANGO CONG.", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"CONGELADO", complemento:"CX (4X2,5KG) 10KG", peso:"20 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/63mjNkQp/20503-V01-SABBOR-Linguica-de-Frango-Fina-Apimentada-Congelada-2-5-kg.png"], desc:"Linguiça de frango levemente apimentada, prática e saborosa, ideal para petiscos e aperitivos." },
+  { cod:"20677", nome:"MINI MORTADELA TIPO BOLOGNA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"EMBUTIDOS", tipo:"DEFUMADOS", complemento:"PV CX C/ 10 KG", peso:"10 KG", conserva:"MANTER RESFRIADO 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/D01qJ0kW/20677.jpg"], desc:"Tradição em formato prático. Sabor marcante e textura delicada, perfeita para tábuas de frios e lanches gourmet." },
+  { cod:"20856", nome:"FRALDINHA SUÍNA TEMPERADA", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTE", tipo:"TEMPERADO", complemento:"PV CX C/ 10 KG", peso:"10 KG", conserva:"MANTER RESFRIADO 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/VvXjrvQr/20856.jpg"], desc:"Corte nobre e extremamente macio. Sucesso garantido na brasa." },
+  { cod:"20902", nome:"LINGUIÇA SUÍNA FINA APIMENTADA RESF. 4KG", empresa:"Dom Porquito", marca:"SABBOR", grupo:"LINGUIÇAS", tipo:"RESFRIADO", complemento:"PV CX C/ 16 KG", peso:"16 KG", conserva:"MANTER RESFRIADO 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/dVx2HRSw/20902.png"], desc:"Equilíbrio perfeito entre suculência e toque de pimenta. Formato fino, ideal para grelhas e aperitivos." },
+  // CORTES CONGELADOS
+  { cod:"20227", nome:"Bisteca de Carré Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 20 KG)", peso:"20 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/pVfhWcJz/20227.png"], desc:"Corte suíno congelado, com osso, ideal para grelha ou fritura." },
+  { cod:"20231", nome:"Lombo Suíno Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/MZ7M63mf/20231.png"], desc:"Corte magro e macio, congelado, ideal para assados e preparações variadas." },
+  { cod:"20500", nome:"Carré com Costela e Barriga", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"CX PESO VARIADO 25 KG", peso:"20 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/Y26GrDzW/20500.png"], desc:"Corte suíno completo com costela e barriga, ideal para churrasco e assados." },
+  { cod:"20569", nome:"Pernil Suíno com Osso e Pele Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/G3F8LgxY/20569.png"], desc:"Corte tradicional com osso e pele, perfeito para assados suculentos." },
+  { cod:"20577", nome:"Bisteca de Carré com Pele", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/KcPkGpDr/20577.png"], desc:"Bisteca suína com pele, proporcionando mais sabor e crocância ao preparo." },
+  { cod:"20710", nome:"Filé Mignon Suíno Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/kMQ6JYvN/20710.png"], desc:"Corte nobre, macio e suculento, ideal para receitas sofisticadas." },
+  { cod:"20712", nome:"Carré Suíno Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/05YMkX00/20712.png"], desc:"Corte com osso, ideal para grelha ou forno, com excelente sabor." },
+  { cod:"20714", nome:"Picanha Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/bYxDyV9T/20714.png"], desc:"Corte especial, macio e suculento, ideal para churrasco." },
+  { cod:"20717", nome:"Pernil Suíno Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 16 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/c4dKr7FB/20717.png"], desc:"Corte tradicional, versátil e ideal para assados." },
+  { cod:"20718", nome:"Paleta Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 15 KG)", peso:"15 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/c4dKr7FM/20718.png"], desc:"Corte com excelente custo-benefício, ideal para cozidos e assados." },
+  { cod:"20720", nome:"Bisteca de Copa Lombo Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/9Fc4rPLp/20720.png"], desc:"Corte marmorizado, suculento e ideal para grelha." },
+  { cod:"20721", nome:"Pele Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 20 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADA A -12°C", promo:false, imgs:["https://i.postimg.cc/CLwZzCc7/20721.png"], desc:"Produto ideal para preparo de torresmo e derivados." },
+  { cod:"20724", nome:"Costela Suína em Manta Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/fTM3J78r/20724.png"], desc:"Costela inteira em manta, ideal para assados e churrasco." },
+  { cod:"20725", nome:"Costela Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/hPKJf82y/20725.png"], desc:"Corte saboroso, ideal para churrasco e forno." },
+  { cod:"20732", nome:"Alcatra Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/m2Tct3mp/20732.png"], desc:"Corte nobre, macio e versátil." },
+  { cod:"20738", nome:"Copa Lombo Suíno Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/15ygf0vY/20735.png"], desc:"Corte suculento e macio, ideal para grelha." },
+  { cod:"20739", nome:"Ponta de Costela Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/hPKJf82N/20738.png"], desc:"Parte saborosa da costela, ideal para cozidos e assados." },
+  { cod:"20744", nome:"Pés Suínos Congelados", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/fTM3J786/20739.png"], desc:"Produto tradicional para feijoadas e caldos." },
+  { cod:"20746", nome:"Máscara com Orelha Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/7YqCf1B8/20744.png"], desc:"Corte típico para pratos regionais." },
+  { cod:"20735", nome:"Joelho Suíno Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/X7nZpK26/20746.png"], desc:"Corte ideal para preparo de pratos típicos e assados." },
+  { cod:"20763", nome:"Meia Carcaça Suína Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 40 KG)", peso:"40 KG", conserva:"MANTENHA CONGELADA A -12°C", promo:false, imgs:["https://i.postimg.cc/qMptzcmd/20763.png"], desc:"Produto inteiro para cortes personalizados." },
+  { cod:"20766", nome:"Pernil Suíno Bolinha Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 16 KG)", peso:"16 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/8Pw7WFYn/20766.png"], desc:"Corte arredondado, ideal para porcionamento." },
+  { cod:"20769", nome:"Costela Premium Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/c4TvYKzp/20769.png"], desc:"Corte selecionado com alto padrão de qualidade." },
+  { cod:"20770", nome:"Carré Sem Couro Inteiro Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 20 KG)", peso:"20 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/8Pw7WF3Q/20770.png"], desc:"Corte inteiro sem pele, ideal para assados." },
+  { cod:"20772", nome:"Carré Inteiro com Couro Congelado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 20 KG)", peso:"20 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/Ghz4YBNr/20772.png"], desc:"Corte completo com pele, ideal para preparos crocantes." },
+  { cod:"20923", nome:"Bisteca de Pernil Congelada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES CONGELADOS", tipo:"CONGELADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA CONGELADO A -12°C", promo:false, imgs:["https://i.postimg.cc/kXw28VZ2/20923.png"], desc:"Corte suíno com osso, ideal para grelha." },
+  // CORTES RESFRIADOS
+  { cod:"20711", nome:"Filé Mignon Suíno Resfriado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/65HQqk2n/20711.png"], desc:"Corte nobre e macio, pronto para consumo." },
+  { cod:"20715", nome:"Picanha Suína Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/x1c1z6MN/20715.png"], desc:"Corte suculento ideal para churrasco." },
+  { cod:"20716", nome:"Pernil Suíno Resfriado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 16 KG)", peso:"20 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/nhChD3Bs/20716.png"], desc:"Corte tradicional pronto para preparo." },
+  { cod:"20719", nome:"Paleta Suína Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 15 KG)", peso:"15 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/kgBgbTKN/20719.png"], desc:"Corte versátil com excelente sabor." },
+  { cod:"20726", nome:"Costela Suína Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/W1h1k5g6/20726.png"], desc:"Corte ideal para churrasco." },
+  { cod:"20733", nome:"Alcatra Suína Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/L8n81xLN/20733.png"], desc:"Corte nobre e macio." },
+  { cod:"20737", nome:"Copa Lombo Suíno Resfriado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/0ybywVDf/20737.png"], desc:"Corte suculento pronto para preparo." },
+  { cod:"20745", nome:"Costela Suína Premium Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/fRpTjYfC/20745.png"], desc:"Corte selecionado de alta qualidade." },
+  { cod:"20751", nome:"Lombo Suíno Resfriado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/RZyVQwLp/20751.png"], desc:"Corte magro e versátil." },
+  { cod:"20748", nome:"Carcaça Suína Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 40 KG)", peso:"40 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/DwHyd1PD/20748.png"], desc:"Produto inteiro para cortes diversos." },
+  { cod:"20924", nome:"Barriga Suína Resfriada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"CORTES REFRIADOS", tipo:"RESFRIADO", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA RESFRIADO DE 0°C A +7°C", promo:false, imgs:["https://i.postimg.cc/2SM8Fn7X/20924.png"], desc:"Corte suculento, ideal para torresmo e assados." },
+  // SALGADOS
+  { cod:"20760", nome:"Ponta de Costela Salgada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/rFySvL2r/20760.png"], desc:"Produto salgado ideal para pratos tradicionais." },
+  { cod:"20753", nome:"Joelho Suíno Salgado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/28j4PfN5/20753.png"], desc:"Produto típico para receitas regionais." },
+  { cod:"20755", nome:"Língua Suína Salgada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/sDfptRCx/20755.png"], desc:"Produto salgado para preparo tradicional." },
+  { cod:"20756", nome:"Rabo Suíno Salgado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/5N9wZMW2/20756.png"], desc:"Ideal para feijoadas e pratos típicos." },
+  { cod:"20757", nome:"Pé Suíno Salgado", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/656dDNx3/20757.png"], desc:"Produto tradicional para caldos." },
+  { cod:"20758", nome:"Costela Suína Salgada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/Gh3kZ1ns/20758.png"], desc:"Corte salgado pronto para preparo." },
+  { cod:"20759", nome:"Máscara Suína Salgada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/yY6FwzCR/20759.png"], desc:"Produto típico regional." },
+  { cod:"20900", nome:"Pele Suína Salgada", empresa:"Dom Porquito", marca:"MISTER PIG", grupo:"SALGADOS", tipo:"SALGADOS", complemento:"PV (CX C/ 10 KG)", peso:"10 KG", conserva:"MANTENHA EM LOCAL SECO E FRESCO ATE 25°C", promo:false, imgs:["https://i.postimg.cc/9FXGvjHw/20900.png"], desc:"Ideal para preparo de torresmo." },
+];
+
+// ══════════════════════════════════════════
+//  TRADUÇÕES
+// ══════════════════════════════════════════
+const TRANSLATIONS = {
+    pt: {
+        eyebrow: 'Catálogo Comercial 2026',
+        subtitle: 'Proteínas suínas selecionadas, tradição e sabor.<br>Do campo à mesa com qualidade certificada.',
+        flagsTitle: 'Mercados internacionais',
+        flagBR: 'Brasil', flagPE: 'Peru',
+        ctaBtn: 'Ver Catálogo Completo',
+        statProducts: 'Produtos', statCategories: 'Categorias', statMarkets: 'Mercados',
+        searchPlaceholder: 'Buscar produto, código, marca…',
+        clearBtn: 'Limpar', chipAll: 'Todos',
+        chipLinguicas: 'Linguiças', chipCorte: 'Corte', chipEmbutidos: 'Embutidos',
+        chipCong: 'Congelados', chipResf: 'Resfriados', chipSalgados: 'Salgados', chipPromo: 'Promo',
+        searchResults: 'Resultados para:',
+        navHome: 'Home', navCatalog: 'Catálogo', navContact: 'Contato',
+        contactEyebrow: 'Fale Conosco', contactTitle1: 'Entre em', contactTitle2: 'Contato',
+        contactSub: 'Estamos prontos para atender você com agilidade.\nConsulte nossos representantes para pedidos e informações.',
+        contactWA: 'Falar com Representante', contactPhoneLabel: 'Telefone',
+        socialTitle: 'Nos Siga nas Redes', aboutTitle: 'Sobre a Dom Porquito',
+        aboutText: 'Dom Porquito é especialista em proteínas suínas de alta qualidade, com produtos certificados, rastreabilidade garantida e comprometimento total com os clientes do Brasil e do exterior.',
+        footerRights: 'Todos os direitos reservados.',
+        shareBtn: 'Compartilhar', sendProduct: 'Enviar Produto', shareCatalog: 'Catálogo',
+        specPackaging: 'Embalagem', specWeight: 'Peso / Cx', specStorage: 'Conservação',
+        specCompany: 'Empresa', specBrand: 'Marca',
+        emptyTitle: 'Nenhum produto encontrado', emptyDesc: 'Tente buscar por nome, código ou marca.',
+        products: 'produto', productsPlural: 'produtos',
+    },
+    es: {
+        eyebrow: 'Catálogo Comercial 2026',
+        subtitle: 'Proteínas porcinas seleccionadas, tradición y sabor.<br>Del campo a la mesa con calidad certificada.',
+        flagsTitle: 'Mercados internacionales',
+        flagBR: 'Brasil', flagPE: 'Perú',
+        ctaBtn: 'Ver Catálogo Completo',
+        statProducts: 'Productos', statCategories: 'Categorías', statMarkets: 'Mercados',
+        searchPlaceholder: 'Buscar producto, código, marca…',
+        clearBtn: 'Limpiar', chipAll: 'Todos',
+        chipLinguicas: 'Embutidos', chipCorte: 'Cortes', chipEmbutidos: 'Embutidos Listos',
+        chipCong: 'Congelados', chipResf: 'Refrigerados', chipSalgados: 'Salados', chipPromo: 'Promo',
+        searchResults: 'Resultados para:',
+        navHome: 'Inicio', navCatalog: 'Catálogo', navContact: 'Contacto',
+        contactEyebrow: 'Contáctenos', contactTitle1: 'Ponte en', contactTitle2: 'Contacto',
+        contactSub: 'Estamos listos para atenderte rápidamente.\nConsulta a nuestros representantes para pedidos e información.',
+        contactWA: 'Hablar con Representante', contactPhoneLabel: 'Teléfono',
+        socialTitle: 'Síguenos en Redes', aboutTitle: 'Sobre Dom Porquito',
+        aboutText: 'Dom Porquito es especialista en proteínas porcinas de alta calidad, con productos certificados, trazabilidad garantizada y compromiso total con clientes de Brasil y el exterior.',
+        footerRights: 'Todos los derechos reservados.',
+        shareBtn: 'Compartir', sendProduct: 'Enviar Producto', shareCatalog: 'Catálogo',
+        specPackaging: 'Embalaje', specWeight: 'Peso / Cj', specStorage: 'Conservación',
+        specCompany: 'Empresa', specBrand: 'Marca',
+        emptyTitle: 'Ningún producto encontrado', emptyDesc: 'Intenta buscar por nombre, código o marca.',
+        products: 'producto', productsPlural: 'productos',
+    },
+    en: {
+        eyebrow: 'Commercial Catalog 2026',
+        subtitle: 'Selected pork proteins, tradition and flavor.<br>From farm to table with certified quality.',
+        flagsTitle: 'International markets',
+        flagBR: 'Brazil', flagPE: 'Peru',
+        ctaBtn: 'View Full Catalog',
+        statProducts: 'Products', statCategories: 'Categories', statMarkets: 'Markets',
+        searchPlaceholder: 'Search product, code, brand…',
+        clearBtn: 'Clear', chipAll: 'All',
+        chipLinguicas: 'Sausages', chipCorte: 'Cuts', chipEmbutidos: 'Cold Cuts',
+        chipCong: 'Frozen', chipResf: 'Refrigerated', chipSalgados: 'Salted', chipPromo: 'Promo',
+        searchResults: 'Results for:',
+        navHome: 'Home', navCatalog: 'Catalog', navContact: 'Contact',
+        contactEyebrow: 'Get in Touch', contactTitle1: 'Contact', contactTitle2: 'Us',
+        contactSub: 'We are ready to serve you quickly.\nContact our representatives for orders and information.',
+        contactWA: 'Talk to a Representative', contactPhoneLabel: 'Phone',
+        socialTitle: 'Follow Us', aboutTitle: 'About Dom Porquito',
+        aboutText: 'Dom Porquito specializes in high-quality pork proteins, with certified products, guaranteed traceability and total commitment to customers in Brazil and abroad.',
+        footerRights: 'All rights reserved.',
+        shareBtn: 'Share', sendProduct: 'Send Product', shareCatalog: 'Catalog',
+        specPackaging: 'Packaging', specWeight: 'Weight / Box', specStorage: 'Storage',
+        specCompany: 'Company', specBrand: 'Brand',
+        emptyTitle: 'No products found', emptyDesc: 'Try searching by name, code or brand.',
+        products: 'product', productsPlural: 'products',
+    }
+};
+
+let currentLang = 'pt';
+
+function setLang(lang) {
+    currentLang = lang;
+    const t = TRANSLATIONS[lang];
+
+    // Atualiza botões
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('lang-' + lang).classList.add('active');
+
+    // Atualiza todos os elementos com data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] !== undefined) {
+            if (el.tagName === 'INPUT') {
+                el.placeholder = t[key];
+            } else {
+                el.innerHTML = t[key];
+            }
+        }
+    });
+
+    // Placeholder da busca
+    const searchEl = document.getElementById('search');
+    if (searchEl) searchEl.placeholder = t.searchPlaceholder;
+
+    // Re-renderiza o catálogo para atualizar textos dinâmicos
+    renderizar();
+}
+
+// ══════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════
+let busca = '';
+let galIdx = 0, galImgs = [];
+let produtoAtual = null;
+let filtroAtivo = { grupo: null, promo: false };
+
+const ICON = { CONGELADO: '❄️', RESFRIADO: '🌡️', TEMPERADO: '🌿', DEFUMADOS: '🔥', SALGADOS: '🧂' };
+const URL_CATALOGO = window.location.href.split('?')[0];
+
+// ══════════════════════════════════════════
+//  SISTEMA DE ABAS
+// ══════════════════════════════════════════
+let abaAtual = 'home';
+
+function irParaAba(aba) {
+    if (abaAtual === aba) return;
+    document.getElementById('tela-' + abaAtual).classList.remove('ativa');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('ativo'));
+    document.getElementById('nav-' + aba).classList.add('ativo');
+    abaAtual = aba;
+    document.getElementById('tela-' + aba).classList.add('ativa');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.getElementById('fab-share').style.display = aba === 'catalogo' ? '' : 'none';
+}
+
+// ══════════════════════════════════════════
+//  LAZY LOAD
+// ══════════════════════════════════════════
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const wrap = entry.target;
+        const img = wrap.querySelector('img[data-src]');
+        if (!img) return;
+        img.src = img.dataset.src;
+        img.onload = () => { wrap.classList.add('loaded'); img.classList.add('vis'); };
+        img.onerror = () => { wrap.classList.add('loaded'); img.classList.add('vis'); };
+        observer.unobserve(wrap);
+    });
+}, { rootMargin: '300px' });
+
+// ══════════════════════════════════════════
+//  FILTROS
+// ══════════════════════════════════════════
+function setFiltroGrupo(grupo, el) {
+    if (grupo === 'TODOS') {
+        filtroAtivo.grupo = null;
+        document.querySelectorAll('[data-grupo]').forEach(c => c.classList.remove('active'));
+        document.getElementById('chip-todos').classList.add('active');
+    } else if (filtroAtivo.grupo === grupo) {
+        filtroAtivo.grupo = null;
+        el.classList.remove('active');
+        document.getElementById('chip-todos').classList.add('active');
+    } else {
+        filtroAtivo.grupo = grupo;
+        document.querySelectorAll('[data-grupo]').forEach(c => c.classList.remove('active'));
+        document.getElementById('chip-todos').classList.remove('active');
+        el.classList.add('active');
+    }
+    busca = '';
+    document.getElementById('search').value = '';
+    document.getElementById('search-clear').classList.remove('show');
+    atualizarBotaoLimpar();
+    renderizar();
+}
+
+function togglePromo(el) {
+    filtroAtivo.promo = !filtroAtivo.promo;
+    el.classList.toggle('active');
+    atualizarBotaoLimpar();
+    renderizar();
+}
+
+function limparTudo() {
+    busca = ''; filtroAtivo = { grupo: null, promo: false };
+    document.getElementById('search').value = '';
+    document.getElementById('search-clear').classList.remove('show');
+    document.querySelectorAll('[data-grupo]').forEach(c => c.classList.remove('active'));
+    document.getElementById('chip-todos').classList.add('active');
+    document.getElementById('chip-promo').classList.remove('active');
+    atualizarBotaoLimpar(); renderizar();
+}
+
+function limparBusca() {
+    busca = '';
+    document.getElementById('search').value = '';
+    document.getElementById('search-clear').classList.remove('show');
+    atualizarBotaoLimpar(); renderizar();
+}
+
+function atualizarBotaoLimpar() {
+    const ativo = busca.trim() !== '' || filtroAtivo.grupo !== null || filtroAtivo.promo;
+    document.getElementById('btn-limpar').classList.toggle('visivel', ativo);
+}
+
+// ══════════════════════════════════════════
+//  BUSCA
+// ══════════════════════════════════════════
+document.getElementById('search').addEventListener('input', e => {
+    busca = e.target.value;
+    document.getElementById('search-clear').classList.toggle('show', busca.length > 0);
+    filtroAtivo.grupo = null;
+    document.querySelectorAll('[data-grupo]').forEach(c => c.classList.remove('active'));
+    document.getElementById('chip-todos').classList.add('active');
+    filtroAtivo.promo = false;
+    document.getElementById('chip-promo').classList.remove('active');
+    atualizarBotaoLimpar(); renderizar();
+});
+
+// ══════════════════════════════════════════
+//  CARD HTML
+// ══════════════════════════════════════════
+function cardHTML(p) {
+    const img = (p.imgs && p.imgs[0]) ? p.imgs[0] : '';
+    return `
+    <div class="card" onclick="abrirModal('${p.cod}')">
+        ${p.promo ? '<div class="badge-promo">★ Promo</div>' : ''}
+        <div class="img-wrap" data-loaded="false">
+            <img data-src="${img}" alt="${p.nome}" loading="lazy">
+        </div>
+        <div class="card-cod">Cód. ${p.cod}</div>
+        <div class="card-nome">${p.nome}</div>
+        <div class="card-meta">
+            <span class="card-marca">${p.marca}</span>
+            <span class="card-tipo">${ICON[p.tipo] || '📦'}</span>
+        </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+//  RENDERIZAR
+// ══════════════════════════════════════════
+function renderizar() {
+    const t = TRANSLATIONS[currentLang];
+    const catalogoDiv = document.getElementById('catalogo');
+    const buscaDiv = document.getElementById('busca-flat');
+
+    let lista = PRODUTOS;
+    if (filtroAtivo.grupo) lista = lista.filter(p => p.grupo === filtroAtivo.grupo);
+    if (filtroAtivo.promo) lista = lista.filter(p => p.promo);
+
+    if (busca.trim()) {
+        const q = busca.toLowerCase();
+        lista = lista.filter(p =>
+            p.nome.toLowerCase().includes(q) ||
+            String(p.cod).includes(q) ||
+            p.marca.toLowerCase().includes(q) ||
+            p.grupo.toLowerCase().includes(q)
+        );
+        buscaDiv.style.display = 'block';
+        catalogoDiv.style.display = 'none';
+        document.getElementById('busca-termo').textContent = '"' + busca + '"';
+        document.getElementById('busca-qtd').textContent = lista.length + ' ' + (lista.length === 1 ? t.products : t.productsPlural);
+
+        if (lista.length === 0) {
+            document.getElementById('grid-busca').innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <h3>${t.emptyTitle}</h3>
+                <p>${t.emptyDesc}</p>
+            </div>`;
+        } else {
+            document.getElementById('grid-busca').innerHTML = lista.map(cardHTML).join('');
+            document.querySelectorAll('#grid-busca .img-wrap').forEach(w => observer.observe(w));
+        }
+        return;
+    }
+
+    buscaDiv.style.display = 'none';
+    catalogoDiv.style.display = 'block';
+
+    const grupos = [...new Set(PRODUTOS.map(p => p.grupo))];
+    const gruposComProdutos = grupos.filter(g => lista.filter(p => p.grupo === g).length > 0);
+
+    catalogoDiv.innerHTML = gruposComProdutos.map(grupo => {
+        const prods = lista.filter(p => p.grupo === grupo);
+        return `
+        <div class="secao-empresa">
+            <div class="secao-empresa-header">
+                <span class="secao-empresa-nome">${grupo}</span>
+                <span class="secao-empresa-count">${prods.length} ${prods.length === 1 ? t.products : t.productsPlural}</span>
+            </div>
+            <div class="grid">${prods.map(cardHTML).join('')}</div>
+        </div>`;
+    }).join('');
+
+    document.querySelectorAll('#catalogo .img-wrap').forEach(w => observer.observe(w));
+}
+
+// ══════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════
+function abrirModal(cod) {
+    const p = PRODUTOS.find(x => String(x.cod) === String(cod));
+    if (!p) return;
+    produtoAtual = p;
+    galImgs = (p.imgs && p.imgs.length) ? p.imgs : [''];
+    galIdx = 0;
+    renderGaleria();
+    document.getElementById('m-tags').innerHTML =
+        `<span class="m-tag m-tag-cod">Cód. ${p.cod}</span>
+         <span class="m-tag m-tag-emp">${p.empresa}</span>
+         <span class="m-tag m-tag-grupo">${p.grupo}</span>
+         ${p.promo ? '<span class="m-tag m-tag-promo">★ Promoção</span>' : ''}`;
+    document.getElementById('m-nome').textContent = p.nome;
+    document.getElementById('m-desc').textContent = p.desc || '';
+    document.getElementById('m-emb').textContent = p.embalagem || p.complemento || '—';
+    document.getElementById('m-peso').textContent = p.peso || '—';
+    document.getElementById('m-conserva').textContent = p.conserva || '—';
+    document.getElementById('m-icon').textContent = ICON[p.tipo] || '📦';
+    document.getElementById('m-empresa').textContent = p.empresa;
+    document.getElementById('m-marca').textContent = p.marca || '—';
+    document.getElementById('overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+function fecharModal() {
+    document.getElementById('overlay').classList.remove('show');
+    document.body.style.overflow = '';
+}
+
+function renderGaleria() {
+    const track = document.getElementById('gal-track');
+    track.innerHTML = galImgs.map((url, i) =>
+        `<div class="gal-slide" onclick="toggleZoom(this,event)">
+            <img src="${url}" alt="Foto ${i + 1}" loading="${i === 0 ? 'eager' : 'lazy'}">
+        </div>`
+    ).join('');
+    document.getElementById('gal-dots').innerHTML = galImgs.length > 1
+        ? galImgs.map((_, i) => `<span class="gal-dot${i === 0 ? ' active' : ''}" onclick="irSlide(${i})"></span>`).join('') : '';
+    document.getElementById('gal-prev').classList.toggle('hidden', galImgs.length <= 1);
+    document.getElementById('gal-next').classList.toggle('hidden', galImgs.length <= 1);
+    irSlide(0);
+}
+
+function toggleZoom(el, e) {
+    if (el.parentElement.dataset.swiping === 'true') return;
+    const img = el.querySelector('img');
+    el.classList.toggle('zoomed');
+    if (el.classList.contains('zoomed')) {
+        const rect = el.getBoundingClientRect();
+        const cx = (e.clientX || (e.touches && e.touches[0].clientX) || rect.left + rect.width / 2);
+        const cy = (e.clientY || (e.touches && e.touches[0].clientY) || rect.top + rect.height / 2);
+        img.style.transformOrigin = `${((cx - rect.left) / rect.width) * 100}% ${((cy - rect.top) / rect.height) * 100}%`;
+    } else {
+        img.style.transformOrigin = 'center';
+    }
+}
+
+function irSlide(idx) {
+    document.querySelectorAll('.gal-slide').forEach(s => s.classList.remove('zoomed'));
+    galIdx = Math.max(0, Math.min(idx, galImgs.length - 1));
+    document.getElementById('gal-track').style.transform = `translateX(-${galIdx * 100}%)`;
+    document.querySelectorAll('.gal-dot').forEach((d, i) => d.classList.toggle('active', i === galIdx));
+    document.getElementById('gal-prev').classList.toggle('hidden', galIdx === 0 || galImgs.length <= 1);
+    document.getElementById('gal-next').classList.toggle('hidden', galIdx === galImgs.length - 1 || galImgs.length <= 1);
+}
+
+document.getElementById('gal-prev').onclick = () => irSlide(galIdx - 1);
+document.getElementById('gal-next').onclick = () => irSlide(galIdx + 1);
+
+// Swipe galeria
+(function () {
+    let sx = 0, sy = 0, swiping = false;
+    const gal = document.getElementById('modal-gallery');
+    gal.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = false; gal.querySelector('.gal-track').dataset.swiping = 'false'; }, { passive: true });
+    gal.addEventListener('touchmove', e => { const dx = Math.abs(e.touches[0].clientX - sx); if (dx > 10) { swiping = true; gal.querySelector('.gal-track').dataset.swiping = 'true'; } }, { passive: true });
+    gal.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (swiping && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) irSlide(galIdx + (dx < 0 ? 1 : -1));
+        setTimeout(() => { if (gal.querySelector('.gal-track')) gal.querySelector('.gal-track').dataset.swiping = 'false'; }, 100);
+    }, { passive: true });
+})();
+
+// ══════════════════════════════════════════
+//  COMPARTILHAR
+// ══════════════════════════════════════════
+function compartilharProduto() {
+    if (!produtoAtual) return;
+    const p = produtoAtual;
+    const img = (p.imgs && p.imgs[0]) ? p.imgs[0] : '';
+    const texto =
+        `${p.promo ? '🔥 *PRODUTO EM PROMOÇÃO!*\n' : ''}🛒 *${p.nome}*\nCód: ${p.cod} | ${p.empresa} — ${p.marca}\n\n📦 Embalagem: ${p.embalagem || p.complemento || '—'}\n⚖️ Peso: ${p.peso || '—'}\n${ICON[p.tipo] || '📦'} Conservação: ${p.conserva || '—'}\n\n${p.desc || ''}\n${img ? '\n📸 Foto:\n' + img : ''}\n\n🌐 Catálogo: ${URL_CATALOGO}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+
+function compartilharCatalogo() {
+    const texto = `📋 *Catálogo Dom Porquito*\n\nAcesse nosso catálogo completo com todos os produtos, fotos e especificações:\n\n👉 ${URL_CATALOGO}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.onload = function () {
+    document.getElementById('stat-total').textContent = PRODUTOS.length;
+    const grupos = new Set(PRODUTOS.map(p => p.grupo));
+    document.getElementById('stat-grupos').textContent = grupos.size;
+    document.getElementById('fab-share').style.display = 'none';
+    renderizar();
+};
+</script>
+</body>
+</html>
